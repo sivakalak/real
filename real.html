@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Real Estate Website</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #f4f4f4;
+}
+
+.header {
+    background: linear-gradient(to right, #ff512f, #dd2476);
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+.form-box {
+    background: white;
+    width: 80%;
+    margin: 20px auto;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+input {
+    padding: 10px;
+    margin: 5px;
+    width: 23%;
+}
+
+button {
+    padding: 10px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.card {
+    background: white;
+    width: 250px;
+    margin: 15px;
+    border-radius: 10px;
+    box-shadow: 0px 0px 10px gray;
+    overflow: hidden;
+    position: relative;
+}
+
+.card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.card h3 {
+    margin: 10px;
+}
+
+.card p {
+    margin: 5px 10px;
+    color: gray;
+}
+
+.price {
+    color: green;
+    font-weight: bold;
+}
+
+/* STATUS TAG */
+.status {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 5px 10px;
+    color: white;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+.sale {
+    background: green;
+}
+
+.sold {
+    background: red;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+    <h1>🏠 Real Estate Website</h1>
+</div>
+
+<!-- FORM -->
+<div class="form-box">
+    <h2>Add Property 📸</h2>
+
+    <input type="file" id="img" accept="image/*">
+    <input type="text" id="name" placeholder="Property Name">
+    <input type="text" id="city" placeholder="City">
+    <input type="text" id="price" placeholder="Price">
+    <input type="text" id="phone" placeholder="Contact Number">
+
+    <button onclick="addProperty()">Add Property</button>
+</div>
+
+<!-- LIST -->
+<div class="container" id="list"></div>
+
+<script>
+
+let properties = [];
+
+/* LOAD */
+window.onload = function() {
+    let data = localStorage.getItem("properties");
+    if(data){
+        properties = JSON.parse(data);
+    }
+    display();
+}
+
+/* SAVE */
+function saveData(){
+    localStorage.setItem("properties", JSON.stringify(properties));
+}
+
+/* DISPLAY */
+function display(){
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    properties.forEach((p, index) => {
+        let card = document.createElement("div");
+        card.className = "card";
+
+        let statusClass = p.status === "SOLD" ? "sold" : "sale";
+
+        card.innerHTML = `
+            <div class="status ${statusClass}">
+                ${p.status}
+            </div>
+
+            <img src="${p.img}">
+            <h3>${p.name}</h3>
+            <p>${p.city}</p>
+            <p class="price">${p.price}</p>
+            <p>📞 ${p.phone}</p>
+
+            <button onclick="markSold(${index})">
+                Mark as Sold
+            </button>
+        `;
+
+        list.appendChild(card);
+    });
+}
+
+/* ADD */
+function addProperty() {
+    let file = document.getElementById("img").files[0];
+    let name = document.getElementById("name").value;
+    let city = document.getElementById("city").value;
+    let price = document.getElementById("price").value;
+    let phone = document.getElementById("phone").value;
+
+    if(!file || !name || !city || !price || !phone){
+        alert("Fill all details!");
+        return;
+    }
+
+    let reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        let obj = {
+            img: e.target.result,
+            name: name,
+            city: city,
+            price: price,
+            phone: phone,
+            status: "SALE"   // default
+        };
+
+        properties.push(obj);
+        saveData();
+        display();
+    };
+
+    reader.readAsDataURL(file);
+}
+
+/* SOLD FUNCTION */
+function markSold(index){
+    properties[index].status = "SOLD";
+    saveData();
+    display();
+}
+
+</script>
+
+</body>
+</html>
